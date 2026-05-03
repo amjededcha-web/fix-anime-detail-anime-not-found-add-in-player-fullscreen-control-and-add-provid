@@ -1,0 +1,227 @@
+type http_request_result = 
+ record {
+   body: blob;
+   headers: vec http_header;
+   status: nat;
+ };
+type http_header = 
+ record {
+   name: text;
+   value: text;
+ };
+type _CaffeineStorageRefillResult = 
+ record {
+   success: opt bool;
+   topped_up_amount: opt nat;
+ };
+type _CaffeineStorageRefillInformation = record {
+                                           proposed_top_up_amount: opt nat;};
+type _CaffeineStorageCreateCertificateResult = 
+ record {
+   blob_hash: text;
+   method: text;
+ };
+type UserSettings = 
+ record {
+   notificationsEnabled: bool;
+   showSensitiveContent: bool;
+ };
+type UserRole = 
+ variant {
+   admin;
+   guest;
+   user;
+ };
+type UserProfile = record {name: text;};
+type TransformationOutput = 
+ record {
+   body: blob;
+   headers: vec http_header;
+   status: nat;
+ };
+type TransformationInput = 
+ record {
+   context: blob;
+   response: http_request_result;
+ };
+type Time = int;
+type RegisterResponse = 
+ variant {
+   invalidInput;
+   success;
+   userExists;
+ };
+type RatingStats = 
+ record {
+   average: float64;
+   count: nat;
+ };
+type ProjectFiles = 
+ record {
+   apk: opt ExternalBlob;
+   ipa: opt ExternalBlob;
+   pdf: opt ExternalBlob;
+   zip: opt ExternalBlob;
+ };
+type PlaybackPosition = 
+ record {
+   animeId: text;
+   episodeId: text;
+   seconds: nat;
+   updatedAt: Time;
+ };
+type LoginResponse = 
+ variant {
+   invalidCredentials;
+   invalidInput;
+   success: text;
+   userNotExists;
+ };
+type ExternalBlob = blob;
+type EpisodeMeta = 
+ record {
+   domain: text;
+   episodeNumber: nat;
+   season: nat;
+   title: text;
+   url: text;
+ };
+type DownloadLinks = 
+ record {
+   apk: text;
+   ipa: text;
+ };
+type Comment = 
+ record {
+   author: text;
+   content: text;
+   timestamp: Time;
+ };
+type CharacterSearchResult = 
+ record {
+   foundCharacters: vec AnimeCharacter;
+   totalCount: nat;
+ };
+type AnimeCharacter = 
+ record {
+   animeAppearances: vec text;
+   description: text;
+   id: text;
+   imageUrl: text;
+   nameAr: text;
+   nameEn: text;
+   role: text;
+ };
+type AdminEpisode = 
+ record {
+   animeId: text;
+   createdAt: int;
+   description: text;
+   episodeNumber: nat;
+   id: text;
+   subtitleText: text;
+   subtitleUrl: text;
+   thumbnail: text;
+   title: text;
+   videoUrl: text;
+ };
+type AdminAnime = 
+ record {
+   createdAt: int;
+   description: text;
+   genre: text;
+   id: text;
+   imageUrl: text;
+   name: text;
+ };
+service : {
+  _caffeineStorageBlobIsLive: (hash: blob) -> (bool) query;
+  _caffeineStorageBlobsToDelete: () -> (vec blob) query;
+  _caffeineStorageConfirmBlobDeletion: (blobs: vec blob) -> ();
+  _caffeineStorageCreateCertificate: (blobHash: text) ->
+   (_CaffeineStorageCreateCertificateResult);
+  _caffeineStorageRefillCashier: (refillInformation:
+   opt _CaffeineStorageRefillInformation) -> (_CaffeineStorageRefillResult);
+  _caffeineStorageUpdateGatewayPrincipals: () -> ();
+  _initializeAccessControlWithSecret: (userSecret: text) -> ();
+  addAdminAnime: (anime: AdminAnime) -> ();
+  addAdminEpisode: (episode: AdminEpisode) -> ();
+  addCharacter: (character: AnimeCharacter) -> ();
+  addComment: (animeId: text, episodeId: text, author: text, content:
+   text) -> ();
+  addFavorite: (animeId: text) -> ();
+  addFavoriteCharacter: (characterId: text) -> ();
+  assignCallerUserRole: (user: principal, role: UserRole) -> ();
+  deleteAccount: () -> ();
+  deleteAdminAnime: (animeId: text) -> ();
+  deleteAdminEpisode: (episodeId: text) -> ();
+  fetchAnimeData: (apiUrl: text) -> (text);
+  getAdminAnimes: () -> (vec AdminAnime) query;
+  getAdminEpisodesByAnime: (animeId: text) -> (vec AdminEpisode) query;
+  getAllAdminEpisodes: () -> (vec AdminEpisode) query;
+  getAllCharacters: () -> (vec AnimeCharacter) query;
+  getAllPlaybackPositions: () -> (vec PlaybackPosition) query;
+  getAnnouncements: () -> (text) query;
+  getAppStats: () -> (record {
+                        totalAppVisits: nat;
+                        uniqueUsers: nat;
+                      }) query;
+  getCallerUserProfile: () -> (opt UserProfile) query;
+  getCallerUserRole: () -> (UserRole) query;
+  getChangelog: () -> (text) query;
+  getCharacter: (characterId: text) -> (opt AnimeCharacter) query;
+  getCharactersByAnime: (animeId: text) -> (vec AnimeCharacter) query;
+  getComments: (animeId: text, episodeId: text) -> (vec Comment) query;
+  getContinueWatching: () -> (vec PlaybackPosition) query;
+  getDownloadLinks: () -> (opt DownloadLinks) query;
+  getEpisodesForAnime: (animeTitle: text) -> (vec EpisodeMeta) query;
+  getFavoriteCharacters: () -> (vec AnimeCharacter) query;
+  getFavorites: () -> (vec text) query;
+  getFavoritesAndWatched: () ->
+   (record {
+      favorites: vec text;
+      watched: vec text;
+    }) query;
+  getFavoritesAndWatchedCharacters: () ->
+   (record {
+      favorites: vec AnimeCharacter;
+      watched: vec text;
+    }) query;
+  getLatestEpisodes: (limit: nat) -> (vec AdminEpisode) query;
+  getPlaybackPosition: (animeId: text, episodeId: text) ->
+   (opt PlaybackPosition) query;
+  getProjectFiles: () -> (ProjectFiles) query;
+  getRatingStats: () -> (RatingStats) query;
+  getUserProfile: (user: principal) -> (opt UserProfile) query;
+  getUserSettings: () -> (opt UserSettings) query;
+  getVersionCompatibility: () -> (text) query;
+  getWatchedEpisodes: () -> (vec text) query;
+  importCharactersFromExternal: (apiUrl: text) -> (text);
+  isCallerAdmin: () -> (bool) query;
+  login: (_username: text, _password: text) -> (LoginResponse);
+  markEpisodeWatched: (animeId: text, episodeId: text) -> ();
+  notifyAppVisit: () -> ();
+  register: (_username: text, _password: text) -> (RegisterResponse);
+  removeFavorite: (animeId: text) -> ();
+  removeFavoriteCharacter: (characterId: text) -> ();
+  saveCallerUserProfile: (profile: UserProfile) -> ();
+  searchCharacters: (searchText: text) -> (CharacterSearchResult) query;
+  setAnnouncements: (newAnnouncements: text) -> ();
+  setApk: (file: ExternalBlob) -> ();
+  setChangelog: (newChangelog: text) -> ();
+  setDownloadLinks: (apk: text, ipa: text) -> ();
+  setIpa: (file: ExternalBlob) -> ();
+  setPdf: (file: ExternalBlob) -> ();
+  setZip: (file: ExternalBlob) -> ();
+  submitRating: (rating: nat) ->
+   (record {
+      average: float64;
+      count: nat;
+      previousRating: opt nat;
+    });
+  transform: (input: TransformationInput) -> (TransformationOutput) query;
+  updateUserSettings: (showSensitiveContent: bool, notificationsEnabled:
+   bool) -> ();
+  upsertPlaybackPosition: (animeId: text, episodeId: text, seconds: nat) ->
+   ();
+}

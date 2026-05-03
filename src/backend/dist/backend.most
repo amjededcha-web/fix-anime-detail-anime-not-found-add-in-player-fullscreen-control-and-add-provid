@@ -1,0 +1,226 @@
+// Version: 1.0.0
+type AdminAnime__698150878 =
+  {
+    createdAt : Int;
+    description : Text;
+    genre : Text;
+    id : Text;
+    imageUrl : Text;
+    name : Text
+  };
+type AdminEpisode__4018419 =
+  {
+    animeId : Text;
+    createdAt : Int;
+    description : Text;
+    episodeNumber : Nat;
+    id : Text;
+    subtitleText : Text;
+    subtitleUrl : Text;
+    thumbnail : Text;
+    title : Text;
+    videoUrl : Text
+  };
+type AnimeCharacter__748462636 =
+  {
+    animeAppearances : [Text];
+    description : Text;
+    id : Text;
+    imageUrl : Text;
+    nameAr : Text;
+    nameEn : Text;
+    role : Text
+  };
+type AnimeScheduleEntry__826942444 =
+  {
+    airingDay : Nat;
+    animeId : Text;
+    nextEpisodeAirTime : Time__900049286;
+    posterUrl : Text;
+    title : Text
+  };
+type AnimeSeries__281883052 =
+  {
+    currentEpisode : Nat;
+    episodes : [EpisodeMeta__1051456258];
+    lastUpdated : Time__900049286;
+    status : AnimeStatus__1062835460;
+    title : Text;
+    totalEpisodes : Nat
+  };
+type AnimeStatus__1062835460 = {#completed; #ongoing; #upcoming};
+type Comment__473346131 =
+  {author : Text; content : Text; timestamp : Time__900049286};
+type Data__159895909<T> = {var count : Nat__490723111; elements : [var ?T]};
+type Data__791452850<K, V> =
+  {var count : Nat__490723111; kvs : [var ?(K, V)]};
+type DownloadLinks__829809258 = {apk : Text; ipa : Text};
+type EpisodeMeta__1051456258 =
+  {
+    domain : Text;
+    episodeNumber : Nat;
+    season : Nat;
+    title : Text;
+    url : Text
+  };
+type ExternalBlob__140892883 = Blob;
+type Int__270357528 = Int__616954475;
+type Int__616954475 = Int;
+type Internal__667636161<T> =
+  {children : [var ?Node__92254746<T>]; data : Data__159895909<T>};
+type Internal__8484328<K, V> =
+  {children : [var ?Node__46230540<K, V>]; data : Data__791452850<K, V>};
+type Leaf__520550824<T> = {data : Data__159895909<T>};
+type Leaf__809889148<K, V> = {data : Data__791452850<K, V>};
+type List__415060402<T> = List__790383201<T>;
+type List__790383201<T> =
+  {
+    var blockIndex : Nat__490723111;
+    var blocks : [var [var ?T]];
+    var elementIndex : Nat__490723111
+  };
+type Map__158565046<K, V> = Map__297112838<K, V>;
+type Map__297112838<K, V> =
+  {var root : Node__46230540<K, V>; var size : Nat__490723111};
+type Map__605269027<K, V> = Map__158565046<K, V>;
+type Nat__490723111 = Nat__920180692;
+type Nat__920180692 = Nat;
+type Node__46230540<K, V> =
+  {#internal : Internal__8484328<K, V>; #leaf : Leaf__809889148<K, V>};
+type Node__92254746<T> =
+  {#internal : Internal__667636161<T>; #leaf : Leaf__520550824<T>};
+type PlaybackPosition__984008226 =
+  {
+    animeId : Text;
+    episodeId : Text;
+    seconds : Nat;
+    updatedAt : Time__900049286
+  };
+type Set__532252804<T> = Set__710576254<T>;
+type Set__710576254<T> =
+  {var root : Node__92254746<T>; var size : Nat__490723111};
+type Time__796480547 = Int__270357528;
+type Time__900049286 = Time__796480547;
+type UpcomingReminder__434213836 =
+  {animeId : Text; reminderTime : Time__900049286; title : Text};
+type UserCredentials__663866225 =
+  {created_at : Time__900049286; password_hash : Blob; username : Text};
+type UserProfile__491224006 = {name : Text};
+type UserRole__521596351 = {#admin; #guest; #user};
+type UserSettings__590554603 =
+  {notificationsEnabled : Bool; showSensitiveContent : Bool};
+actor {
+  stable accessControlState :
+    {
+      var adminAssigned : Bool;
+      userRoles : Map__605269027<Principal, UserRole__521596351>
+    };
+  stable adminAnimes :
+    {
+      var root : Node__46230540<Text, AdminAnime__698150878>;
+      var size : Nat__490723111
+    };
+  stable adminEpisodes :
+    {
+      var root : Node__46230540<Text, AdminEpisode__4018419>;
+      var size : Nat__490723111
+    };
+  stable animeSeriesMap :
+    {
+      var root : Node__46230540<Text, AnimeSeries__281883052>;
+      var size : Nat__490723111
+    };
+  stable animeTitles : [Text];
+  stable var announcements : Text;
+  stable var changelog : Text;
+  stable characters :
+    {
+      var root : Node__46230540<Text, AnimeCharacter__748462636>;
+      var size : Nat__490723111
+    };
+  stable credentials :
+    {
+      var root : Node__46230540<Text, UserCredentials__663866225>;
+      var size : Nat__490723111
+    };
+  stable var downloadLinks : ?DownloadLinks__829809258;
+  stable episodeComments :
+    {
+      var root : Node__46230540<Text, List__415060402<Comment__473346131>>;
+      var size : Nat__490723111
+    };
+  stable episodeMediaMap :
+    {
+      var root :
+        Node__46230540<Text, Map__605269027<Nat, EpisodeMeta__1051456258>>;
+      var size : Nat__490723111
+    };
+  stable newEpisodes :
+    [{
+       domain : Text;
+       episodeNumber : Nat;
+       season : Nat;
+       title : Text;
+       url : Text
+     }];
+  stable var projectFiles :
+    {
+      apk : ?ExternalBlob__140892883;
+      ipa : ?ExternalBlob__140892883;
+      pdf : ?ExternalBlob__140892883;
+      zip : ?ExternalBlob__140892883
+    };
+  stable reminders :
+    {
+      var root :
+        Node__46230540<Principal,
+                        List__415060402<UpcomingReminder__434213836>>;
+      var size : Nat__490723111
+    };
+  stable var sumRatings : Nat;
+  stable var totalAppVisits : Nat;
+  stable var totalRatings : Nat;
+  stable uniqueUserVisits :
+    {var root : Node__92254746<Principal>; var size : Nat__490723111};
+  stable userFavoriteCharacters :
+    {
+      var root : Node__46230540<Principal, Set__532252804<Text>>;
+      var size : Nat__490723111
+    };
+  stable userFavorites :
+    {
+      var root : Node__46230540<Principal, Set__532252804<Text>>;
+      var size : Nat__490723111
+    };
+  stable userPlaybackPositions :
+    {
+      var root :
+        Node__46230540<Principal,
+                        Map__605269027<Text, PlaybackPosition__984008226>>;
+      var size : Nat__490723111
+    };
+  stable userProfiles :
+    {
+      var root : Node__46230540<Principal, UserProfile__491224006>;
+      var size : Nat__490723111
+    };
+  stable userRatings :
+    {var root : Node__46230540<Principal, Nat>; var size : Nat__490723111};
+  stable userSettings :
+    {
+      var root : Node__46230540<Principal, UserSettings__590554603>;
+      var size : Nat__490723111
+    };
+  stable userWatchedEpisodes :
+    {
+      var root : Node__46230540<Principal, Set__532252804<Text>>;
+      var size : Nat__490723111
+    };
+  stable var versionCompatibility : Text;
+  stable var weeklySchedule :
+    {
+      var blockIndex : Nat__490723111;
+      var blocks : [var [var ?AnimeScheduleEntry__826942444]];
+      var elementIndex : Nat__490723111
+    }
+};

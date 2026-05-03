@@ -1,2 +1,7 @@
-# fix-anime-detail-anime-not-found-add-in-player-fullscreen-control-and-add-provid
-Exported from Caffeine project: Fix anime detail 'Anime not found', add in-player fullscreen control, and add provided episode URL mappings
+## 
+
+This source code has been exported from [Caffeine](https://caffeine.ai/)
+
+### Coming Soon
+
+We are working on tools to help you build locally and deploy your apps back to caffeine.
